@@ -56,6 +56,17 @@ pub fn classify(status: BuddyStatus, activity: Activity, note: &str) -> Presence
     }
 }
 
+/// What we publish about ourselves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OnlineStatus {
+    #[default]
+    Online,
+    /// Idle for a while.
+    Away,
+    /// Do not disturb.
+    Busy,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,15 +82,4 @@ mod tests {
         assert_eq!(classify(BuddyStatus::Online, Activity::Other, "Ringing"), S::Ringing);
         assert_eq!(classify(BuddyStatus::Online, Activity::Other, "Ready"), S::Online);
     }
-}
-
-/// What we publish about ourselves.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum OnlineStatus {
-    #[default]
-    Online,
-    /// Idle for a while.
-    Away,
-    /// Do not disturb.
-    Busy,
 }
