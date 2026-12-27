@@ -31,7 +31,7 @@ pub use ffi::*;
 
 /// Helpers from `shim/jf_shim.c`.
 pub mod shim {
-    use super::{pj_status_t, pjmedia_port, pjsip_cfg_t, pjsip_rx_data, pjsua_call_id, pjsua_msg_data, pjsua_reg_info};
+    use super::{pj_status_t, pjmedia_port, pjmedia_sdp_session, pjsip_cfg_t, pjsip_rx_data, pjsua_call_id, pjsua_msg_data, pjsua_reg_info};
     use std::ffi::{c_char, c_int, c_short, c_uint, c_void};
 
     /// Called for every SIP message sent (`is_rx` 0) or received (1).
@@ -44,6 +44,9 @@ pub mod shim {
 
     /// Called with each audio frame a tap receives.
     pub type TapCallback = unsafe extern "C" fn(tap_id: c_int, samples: *const c_short, count: usize, clock_rate: c_uint);
+
+    /// The relay's phone signed in from `addr:port` (`expires` 0: it left).
+    pub type PhoneCallback = unsafe extern "C" fn(addr: *const c_char, port: c_int, is_tcp: c_int, expires: c_uint);
 
     /// `jf_stream_snapshot` from the shim: one audio stream's statistics.
     #[repr(C)]
@@ -136,6 +139,17 @@ pub mod shim {
         /// fed from bridge slot `source`; returns its slot or -1. Remove
         /// with `pjsua_vid_conf_remove_port` then `pjmedia_port_destroy`.
         pub fn jf_video_tap_add(tap_id: c_int, cb: VideoCallback, source: c_int, width: c_uint, height: c_uint, p_port: *mut *mut pjmedia_port) -> c_int;
+
+        /// Accepts one phone's registrations on `phone_port` (user `phone`)
+        /// and refuses requests from anyone but it and the router at
+        /// `line_addr`. After pjsua_init.
+        pub fn jf_relay_install(phone_port: c_int, line_addr: *const c_char, password: *const c_char, cb: PhoneCallback) -> pj_status_t;
+        /// Before pjsua_destroy.
+        pub fn jf_relay_remove();
+        /// Whether a request arrived on the phone's port.
+        pub fn jf_relay_from_phone_side(rdata: *const pjsip_rx_data) -> c_int;
+        /// Leaves only AMR codecs in an offer, or only the others.
+        pub fn jf_sdp_limit_codecs(sdp: *mut pjmedia_sdp_session, amr: c_int);
 
         pub fn jf_sizeof_pjsua_config() -> usize;
         pub fn jf_sizeof_pjsua_media_config() -> usize;

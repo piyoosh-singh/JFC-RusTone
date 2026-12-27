@@ -4429,19 +4429,16 @@ dependencies = [
  "fastframe-theme",
  "fastframe-titlebar",
  "fastframe-tray",
- "gethostname",
  "hidapi",
  "if-addrs",
  "jiff",
  "log",
- "netdev",
- "percent-encoding",
  "realfft",
  "resvg",
  "rfd",
- "rustls",
  "rustone-core",
  "rustone-mac",
+ "rustone-router",
  "rustone-win",
  "sip-engine",
  "ureq",
@@ -4486,6 +4483,33 @@ version = "1.0.0"
 dependencies = [
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
+]
+
+[[package]]
+name = "rustone-relay"
+version = "1.0.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "ctrlc",
+ "getrandom 0.3.4",
+ "if-addrs",
+ "pjsua-sys",
+ "rustone-core",
+ "rustone-router",
+]
+
+[[package]]
+name = "rustone-router"
+version = "1.0.0"
+dependencies = [
+ "gethostname",
+ "log",
+ "netdev",
+ "percent-encoding",
+ "rustls",
+ "rustone-core",
+ "ureq",
 ]
 
 [[package]]

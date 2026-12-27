@@ -57,6 +57,7 @@ fn build_shim(pj: &Pj) {
         .file("shim/jf_shim.c")
         .file("shim/jf_debug.c")
         .file("shim/jf_video.c")
+        .file("shim/jf_relay.c")
         .includes(&pj.includes)
         .define("NDEBUG", None)
         .static_crt(true)
@@ -127,25 +128,28 @@ mod windows {
     }
 
     /// Copies the runtime DLLs next to the binaries Cargo builds
-    /// (target/<profile>/ and target/<profile>/deps/ for tests), so the exe
-    /// starts without PATH changes.
+    /// (target/<profile>/), so the exe starts without PATH changes, and into
+    /// OUT_DIR: Cargo puts link search paths inside the target folder on PATH
+    /// for `cargo test` and `cargo run`, wherever it keeps the test binaries.
     fn copy_runtime_dlls(deps_dir: &Path) {
-        // OUT_DIR is target/<profile>/build/pjsua-sys-<hash>/out.
+        // OUT_DIR is somewhere below target/<profile>/build; how deep depends
+        // on the Cargo version.
         let out = PathBuf::from(env::var("OUT_DIR").unwrap());
-        let Some(profile_dir) = out.ancestors().nth(3) else { return };
+        println!("cargo:rustc-link-search=native={}", out.display());
+        let Some(profile_dir) = out.ancestors().find(|dir| dir.ends_with("build")).and_then(Path::parent) else { return };
         for name in &runtime_dlls() {
             let Some(src) = ["bin", "lib"].iter().map(|d| deps_dir.join(d).join(name)).find(|p| p.is_file()) else {
                 println!("cargo:warning={name} not found in {}\\{{bin,lib}}", deps_dir.display());
                 continue;
             };
             println!("cargo:rerun-if-changed={}", src.display());
-            for dir in [profile_dir.to_path_buf(), profile_dir.join("deps")] {
+            for dir in [profile_dir, &out] {
                 let dst = dir.join(name);
                 let same = std::fs::metadata(&dst)
                     .ok()
                     .zip(std::fs::metadata(&src).ok())
                     .is_some_and(|(d, s)| d.len() == s.len() && d.modified().ok() >= s.modified().ok());
-                if !same && let Err(e) = std::fs::create_dir_all(&dir).and_then(|()| std::fs::copy(&src, &dst).map(drop)) {
+                if !same && let Err(e) = std::fs::copy(&src, &dst) {
                     println!("cargo:warning=cannot copy {name} to {}: {e}", dir.display());
                 }
             }

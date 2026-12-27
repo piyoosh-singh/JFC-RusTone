@@ -205,6 +205,8 @@ Then:
 | [`crates/rustone-core`](crates/rustone-core) | The app model: settings, accounts, contacts, history, rules (no GUI, no unsafe code) |
 | [`crates/rustone-win`](crates/rustone-win) / [`crates/rustone-mac`](crates/rustone-mac) | Windows and macOS integrations that need system APIs (jump list, link handling) |
 | [`crates/rustone-cli`](crates/rustone-cli) | `rustone-cli`, a command-line tool to test a SIP account without the app |
+| [`crates/rustone-router`](crates/rustone-router) | Client for the router: finding it and asking it for SIP credentials |
+| [`crates/rustone-relay`](crates/rustone-relay) | `rustone-relay`, a test that passes one line's calls to one phone over Tailscale |
 | [`packaging`](packaging) | Installer configuration, icons and signing scripts |
 
 ## Building from source
