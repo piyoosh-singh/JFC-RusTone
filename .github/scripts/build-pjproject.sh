@@ -30,7 +30,12 @@ case "$(uname -s)" in
     deps=$(brew --prefix)
     jobs=$(sysctl -n hw.ncpu)
     # OpenSSL rather than Apple's TLS backend, as on the other platforms.
-    args+=(--disable-darwin-ssl --with-ssl="$(brew --prefix openssl@3)")
+    ssl=$(brew --prefix openssl@3)
+    args+=(--disable-darwin-ssl --with-ssl="$ssl")
+    # Homebrew's own folder also has OpenSSL 4, which pjproject doesn't build
+    # with, and configure puts that folder first; as part of the compiler's
+    # name, OpenSSL 3's comes before it.
+    export CC="clang -I$ssl/include" CXX="clang++ -I$ssl/include" LDFLAGS="-L$ssl/lib"
     ;;
   *) echo "unsupported OS: $(uname -s)" >&2; exit 1 ;;
 esac
@@ -57,4 +62,8 @@ done
 make dep
 make -j"$jobs"
 make install
+if [ -n "${ssl:-}" ]; then
+  # The same order for whoever links the library.
+  sed -i '' "s|^Libs: |Libs: -L$ssl/lib |" "$prefix/lib/pkgconfig/libpjproject.pc"
+fi
 echo "pjproject installed to $prefix"
