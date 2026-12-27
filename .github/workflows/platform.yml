@@ -501,6 +501,13 @@ jobs:
           # The installed program needs no debug info (the build artifact
           # above keeps it).
           strip target/release/rustone target/release/rustone-cli
+          # cargo-packager makes the AppRun it downloads executable for its
+          # owner only, which appimagetool refuses; it uses one already in
+          # its tools folder, so put it there executable for everyone.
+          tools="$HOME/.cache/.cargo-packager/AppImage"
+          mkdir -p "$tools"
+          curl -fsSL --retry 3 -o "$tools/AppRun-$(uname -m)" "https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-$(uname -m)"
+          chmod 755 "$tools/AppRun-$(uname -m)"
           cargo packager -p rustone-app --release -f deb,appimage -o "$PACKAGES"
 
       - name: Signing keychain (macOS)
