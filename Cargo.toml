@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/pjsua-sys", "crates/sip-engine", "crates/rustone-core", "crates/rustone-win", "crates/rustone-mac", "crates/rustone-app", "crates/rustone-cli"]
+members = ["crates/pjsua-sys", "crates/sip-engine", "crates/rustone-core", "crates/rustone-win", "crates/rustone-mac", "crates/rustone-app", "crates/rustone-cli", "crates/rustone-router", "crates/rustone-relay"]
 
 [workspace.package]
 version = "1.0.0"
@@ -14,6 +14,7 @@ repository = "https://github.com/itsyourap/RusTone"
 pjsua-sys = { path = "crates/pjsua-sys" }
 rustone-core = { path = "crates/rustone-core" }
 sip-engine = { path = "crates/sip-engine" }
+rustone-router = { path = "crates/rustone-router" }
 rustone-win = { path = "crates/rustone-win" }
 rustone-mac = { path = "crates/rustone-mac" }
 

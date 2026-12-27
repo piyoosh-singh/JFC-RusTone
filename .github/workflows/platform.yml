@@ -442,13 +442,13 @@ jobs:
         run: |
           $bin = "target/${{ matrix.profile }}"
           New-Item -ItemType Directory -Force $env:DIST | Out-Null
-          Copy-Item "$bin/rustone.exe", "$bin/rustone-cli.exe", "$bin/rustone.pdb", "$bin/rustone_cli.pdb", "$bin/*.dll" $env:DIST
+          Copy-Item "$bin/rustone.exe", "$bin/rustone-cli.exe", "$bin/rustone-relay.exe", "$bin/rustone.pdb", "$bin/rustone_cli.pdb", "$bin/*.dll" $env:DIST
       - name: Collect binaries (Linux, macOS)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           mkdir -p "$DIST"
-          cp "target/${{ matrix.profile }}/rustone" "target/${{ matrix.profile }}/rustone-cli" "$DIST/"
+          cp "target/${{ matrix.profile }}/rustone" "target/${{ matrix.profile }}/rustone-cli" "target/${{ matrix.profile }}/rustone-relay" "$DIST/"
       - uses: actions/upload-artifact@v7
         with:
           name: rustone-${{ inputs.name }}-${{ matrix.profile }}

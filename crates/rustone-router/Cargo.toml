@@ -1,0 +1,22 @@
+[package]
+name = "rustone-router"
+description = "Client for a JioFiber/AirFiber router: finding it and asking it for SIP credentials"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+rustone-core.workspace = true
+log.workspace = true
+# The router's self-signed HTTPS (with ureq's ring backend), the default
+# gateway, and this computer's name.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+ureq = "3.4.2"
+percent-encoding = "2"
+netdev = "0.46"
+gethostname = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
